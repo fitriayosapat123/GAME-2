@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Brainstorming: Kecerdasan Artifisial dalam Pendidikan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top left, #1e1b4b, #0f172a 55%, #020617);
+      min-height: 100vh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+    .option-btn {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(129, 140, 248, 0.65);
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.05); opacity: 0.3; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+    .music-wave span {
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background-color: #38bdf8;
+      margin: 0 1px;
+      border-radius: 999px;
+      animation: wave 1s infinite ease-in-out;
+    }
+    .music-wave span:nth-child(2) { animation-delay: 0.2s; }
+    .music-wave span:nth-child(3) { animation-delay: 0.4s; }
+    .music-wave.paused span {
+      animation: none;
+      height: 4px;
+      background-color: #94a3b8;
+    }
+    @keyframes wave {
+      0%, 100% { height: 5px; }
+      50% { height: 15px; }
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+
+  <!-- Dekorasi Cahaya Latar -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-indigo-600/20 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/2 -right-24 w-80 h-80 bg-cyan-500/15 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-24 left-1/3 w-96 h-96 bg-purple-600/15 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Navbar / Menu Atas -->
+  <header class="relative z-10 border-b border-white/10 bg-slate-950/60 backdrop-blur-md sticky top-0">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/30 font-extrabold text-slate-950 text-lg">
+          KA
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-white leading-tight">Brainstorming Tatap Muka Ke-2</h1>
+          <p class="text-xs text-slate-400">Suplemen Kecerdasan Artifisial untuk Pendidik</p>
+        </div>
+      </div>
+
+      <!-- Menu Navigasi & Kontrol Audio -->
+      <nav class="flex items-center gap-2 sm:gap-3">
+        <button onclick="navigateTo('home')" id="nav-home" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 text-white hover:bg-white/20 transition">
+          🏠 Beranda
+        </button>
+        <button onclick="navigateTo('quiz')" id="nav-quiz" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+          🎯 Mulai Kuis
+        </button>
+        <button onclick="navigateTo('review')" id="nav-review" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+          📖 Kunci & Wawasan
+        </button>
+
+        <!-- Tombol Backsound -->
+        <button onclick="toggleMusic()" id="music-btn" title="Aktifkan/Matikan Backsound" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-800/90 border border-slate-700 hover:border-cyan-400/50 text-xs font-semibold text-cyan-300 transition shadow-md">
+          <div id="music-wave" class="music-wave paused">
+            <span></span><span></span><span></span>
+          </div>
+          <span id="music-label">Backsound: OFF</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-8">
+    <div class="w-full max-w-4xl">
+
+      <!-- HALAMAN 1: BERANDA / MENU UTAMA -->
+      <section id="view-home" class="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-xs font-semibold tracking-wide uppercase">
+          ✨ Sesi Pemantik Diskusi Daring • Tatap Muka Ke-2
+        </div>
+
+        <div class="space-y-3 max-w-2xl mx-auto">
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-indigo-300 bg-clip-text text-transparent">
+            Pengenalan Teknologi Kecerdasan Artifisial dalam Pendidikan
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Uji pemahaman dan bangun diskusi kritis bersama rekan pendidik, kepala sekolah, dan pengawas sekolah melalui 10 studi kasus kontekstual sebelum memulai sesi pendalaman materi.
+          </p>
+        </div>
+
+        <!-- Kartu Ringkasan Topik -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left pt-2">
+          <div class="p-4 rounded-2xl bg-slate-900/60 border border-white/10">
+            <div class="text-cyan-400 text-xl mb-1">🧠</div>
+            <h3 class="font-bold text-sm text-white">Konsep & Jenis KA</h3>
+            <p class="text-xs text-slate-400 mt-1">Hierarki KA, Machine Learning, Deep Learning, KA Generatif, hingga Analitik Data.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/60 border border-white/10">
+            <div class="text-indigo-400 text-xl mb-1">⚖️</div>
+            <h3 class="font-bold text-sm text-white">Manfaat & Beban Kognitif</h3>
+            <p class="text-xs text-slate-400 mt-1">Diferensiasi pembelajaran, tren global, dan menjaga kedaulatan berpikir pendidik.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/60 border border-white/10">
+            <div class="text-emerald-400 text-xl mb-1">🛡️</div>
+            <h3 class="font-bold text-sm text-white">Risiko & Etika Mitigasi</h3>
+            <p class="text-xs text-slate-400 mt-1">Integritas akademik, privasi data murid, halusinasi KA, dan pemerataan akses.</p>
+          </div>
+        </div>
+
+        <!-- Pilihan Mode & Tombol Aksi -->
+        <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <button onclick="startQuizWithMusic()" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-indigo-500 via-blue-500 to-cyan-500 hover:from-indigo-400 hover:to-cyan-400 text-slate-950 font-extrabold text-base shadow-xl shadow-indigo-500/25 transform hover:-translate-y-0.5 transition flex items-center justify-center gap-2">
+            <span>🚀 Mulai Kuis + Backsound</span>
+          </button>
+          <button onclick="navigateTo('review')" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-600 text-white font-semibold text-sm transition flex items-center justify-center gap-2">
+            <span>📚 Buka Bank Soal & Kunci Jawaban</span>
+          </button>
+        </div>
+        <p class="text-xs text-slate-400">Tips Fasilitator: Bagikan layar (*Share Screen*) dengan audio aktif saat sesi Zoom/Google Meet agar suasana brainstorming lebih hidup!</p>
+      </section>
+
+      <!-- HALAMAN 2: AREA KUIS INTERAKTIF -->
+      <section id="view-quiz" class="hidden glass-card rounded-3xl p-6 sm:p-8 space-y-6">
+        <!-- Header Progres -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div class="flex items-center gap-3">
+            <span id="question-badge" class="px-3 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 font-bold text-xs">
+              Soal 1 / 10
+            </span>
+            <span id="topic-badge" class="px-3 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 text-xs font-medium">
+              Konsep Dasar KA
+            </span>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <span class="text-xs text-slate-400 block">Skor Sementara</span>
+              <span id="live-score" class="text-base font-extrabold text-emerald-400">0 Poin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-500" style="width: 10%"></div>
+        </div>
+
+        <!-- Teks Pertanyaan -->
+        <div class="space-y-4">
+          <h3 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+            Memuat pertanyaan...
+          </h3>
+
+          <!-- Tombol Petunjuk (Hint) -->
+          <div>
+            <button onclick="toggleHint()" class="text-xs font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1.5 transition">
+              <span>💡 Butuh petunjuk diskusi? Klik di sini</span>
+            </button>
+            <div id="hint-box" class="hidden mt-2 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs leading-relaxed">
+            </div>
+          </div>
+        </div>
+
+        <!-- Pilihan Jawaban -->
+        <div id="options-container" class="space-y-3 pt-1">
+        </div>
+
+        <!-- Kotak Feedback & Kunci Jawaban Langsung -->
+        <div id="feedback-box" class="hidden rounded-2xl p-5 border transition-all space-y-3">
+          <div class="flex items-center gap-2 font-bold text-base" id="feedback-title"></div>
+          <p id="feedback-rationale" class="text-sm text-slate-200 leading-relaxed"></p>
+          <div class="p-3 rounded-xl bg-slate-950/50 border border-white/10 text-xs text-cyan-200">
+            <span class="font-bold text-cyan-400">💬 Pemantik Diskusi Kelompok:</span>
+            <span id="feedback-discussion"></span>
+          </div>
+        </div>
+
+        <!-- Tombol Navigasi Bawah -->
+        <div class="flex items-center justify-between pt-4 border-t border-white/10">
+          <button onclick="prevQuestion()" id="btn-prev" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold disabled:opacity-40 disabled:pointer-events-none transition">
+            ← Sebelumnya
+          </button>
+          <button onclick="nextQuestion()" id="btn-next" class="px-6 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-bold shadow-lg shadow-indigo-500/25 transition">
+            Soal Berikutnya →
+          </button>
+        </div>
+      </section>
+
+      <!-- HALAMAN 3: HASIL & REFLEKSI SKOR -->
+      <section id="view-result" class="hidden glass-card rounded-3xl p-6 sm:p-10 text-center space-y-6">
+        <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center text-4xl shadow-xl shadow-emerald-500/20 animate-float">
+          🏆
+        </div>
+        <div class="space-y-2">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Sesi Brainstorming Selesai!</h2>
+          <p id="result-subtitle" class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto">
+            Terima kasih telah berpartisipasi aktif dalam pemanasan materi Kecerdasan Artifisial.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
+            <span class="text-xs text-slate-400 block">Skor Akhir</span>
+            <span id="final-score" class="text-2xl font-extrabold text-cyan-400">0</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
+            <span class="text-xs text-slate-400 block">Jawaban Tepat</span>
+            <span id="final-correct" class="text-2xl font-extrabold text-emerald-400">0/10</span>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10">
+            <span class="text-xs text-slate-400 block">Predikat</span>
+            <span id="final-badge" class="text-sm sm:text-base font-bold text-amber-300 mt-1 block">Pemandu Makna</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-4 pt-4">
+          <button onclick="navigateTo('review')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg transition">
+            📖 Lihat Semua Kunci Jawaban & Wawasan
+          </button>
+          <button onclick="resetQuiz()" class="px-6 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition">
+            🔄 Ulangi Kuis
+          </button>
+        </div>
+      </section>
+
+      <!-- HALAMAN 4: KUNCI JAWABAN & WAWASAN MENDALAM -->
+      <section id="view-review" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Referensi Pendidik & Fasilitator</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Kunci Jawaban, Pembahasan & Wawasan KA</h2>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1">Gunakan ringkasan wawasan di bawah ini untuk memandu diskusi peserta pada tatap muka ke-2.</p>
+          </div>
+          <button onclick="navigateTo('quiz')" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs sm:text-sm font-bold shrink-0 transition">
+            🎯 Kembali ke Kuis
+          </button>
+        </div>
+
+        <div id="review-list" class="space-y-4">
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-white/10 py-4 px-4 text-center text-xs text-slate-400 bg-slate-950/40">
+    Materi disusun berdasarkan <span class="text-slate-200 font-medium">Suplemen Pelatihan Pengenalan Teknologi Kecerdasan Artifisial dalam Pendidikan</span> • Kemendikdasmen
+  </footer>
+
+  <script>
+    // ==================== DATA SOAL & KUNCI JAWABAN ====================
+    const quizData = [
+      {
+        id: 1,
+        topic: "Bagian 1: Hierarki Cakupan KA",
+        question: "Dalam memahami hubungan hierarkis teknologi Kecerdasan Artifisial (KA), alat seperti ChatGPT dan Gemini mampu menghasilkan draf modul ajar serta teks baru berdasarkan pelatihan data teks dalam jumlah masif. Di manakah posisi tepat teknologi tersebut dalam hierarki cakupan KA?",
+        hint: "Perhatikan urutan dari lingkaran terluar ke lingkaran terdalam pada Gambar 1 Cakupan KA (KA -> Machine Learning -> Deep Learning -> ... -> ...).",
+        options: [
+          "Konsep induk yang membawahi seluruh cabang ilmu Machine Learning.",
+          "Sub-kategori dari KA Generatif yang berfokus pada pemrosesan bahasa.",
+          "Sistem pemrograman berbasis aturan eksplisit untuk mengolah angka.",
+          "Perangkat keras komputasi awan untuk menyimpan database sekolah."
+        ],
+        correctIndex: 1,
+        rationale: "Large Language Models (LLM) seperti ChatGPT dan Gemini merupakan bagian spesifik dari KA Generatif (yang berada di dalam Deep Learning dan Machine Learning) karena dilatih menggunakan data teks masif untuk memahami dan menghasilkan bahasa manusia.",
+        insight: "Memahami hierarki KA membantu pendidik tidak menyamaratakan semua teknologi. Tidak semua KA bersifat generatif; banyak aplikasi sekolah yang hanya menggunakan Machine Learning analitik biasa.",
+        discussionPrompt: "Aplikasi KA apa saja yang sudah Bapak/Ibu temui di sekolah, dan masuk ke lapisan hierarki mana aplikasi tersebut?"
+      },
+      {
+        id: 2,
+        topic: "Bagian 1: Jenis KA dalam Pendidikan",
+        question: "Sebuah sistem KA di sekolah dilatih menggunakan ribuan data riwayat kehadiran, nilai ujian, dan catatan partisipasi kelas untuk memprediksi murid yang berisiko putus sekolah sebelum semester berakhir. Jenis KA apakah yang sedang diterapkan pada skenario tersebut?",
+        hint: "Fokus pada kata kunci: 'bekerja di balik layar', 'menganalisis data besar', dan 'membuat prediksi/peringatan dini'.",
+        options: [
+          "KA Generatif untuk pembuatan konten visual otomatis.",
+          "KA untuk Analitik Data sebagai sistem peringatan dini.",
+          "KA Berbasis Suara untuk transkripsi diskusi kelas.",
+          "KA Pengenalan Gambar untuk pemindaian lembar jawaban."
+        ],
+        correctIndex: 1,
+        rationale: "KA untuk Analitik Data bekerja di balik layar menganalisis pola dari data historis (kehadiran, nilai, perilaku) guna menghasilkan prediksi atau Early Warning System bagi guru dan kepala sekolah.",
+        insight: "KA Analitik sangat membantu manajemen sekolah dalam mengambil keputusan berbasis bukti (data-driven), sehingga intervensi terhadap murid bermasalah dapat dilakukan lebih awal sebelum terlambat.",
+        discussionPrompt: "Data murid apa di sekolah Anda yang paling potensial dianalisis untuk mencegah penurunan prestasi atau putus sekolah?"
+      },
+      {
+        id: 3,
+        topic: "Bagian 1: KA Berbasis Gambar & Suara",
+        question: "Di sebuah kelas inklusi, terdapat murid dengan disleksia yang kesulitan membaca teks panjang pada lembar kerja dan murid tunarungu yang membutuhkan dukungan saat guru menjelaskan secara lisan. Kombinasi fitur KA berbasis gambar dan suara manakah yang paling tepat diterapkan guru?",
+        hint: "Sesuaikan arah konversi media: murid disleksia butuh teks diubah menjadi suara, sedangkan murid tunarungu butuh ucapan lisan diubah menjadi teks.",
+        options: [
+          "Text-to-Speech untuk murid disleksia dan Speech-to-Text untuk murid tunarungu.",
+          "Speech-to-Text untuk murid disleksia dan Pengenalan Gambar untuk murid tunarungu.",
+          "Terjemahan Berbasis Gambar untuk disleksia dan Text-to-Speech untuk tunarungu.",
+          "Pengenalan Gambar untuk disleksia dan Generasi Desain untuk tunarungu."
+        ],
+        correctIndex: 0,
+        rationale: "Text-to-Speech membacakan materi tertulis menjadi audio bagi murid disleksia/tunanetra, sedangkan Speech-to-Text mentranskripsikan penjelasan lisan guru menjadi teks real-time bagi murid tunarungu.",
+        insight: "Pemanfaatan KA inklusif membuka akses belajar yang setara bagi murid berkebutuhan khusus tanpa harus membuat guru kewalahan menyiapkan media terpisah secara manual.",
+        discussionPrompt: "Bagaimana pengalaman Bapak/Ibu memanfaatkan fitur aksesibilitas otomatis (seperti teks otomatis di video/meeting) untuk membantu beragam gaya belajar murid?"
+      },
+      {
+        id: 4,
+        topic: "Bagian 2: Tren Global & Konteks Indonesia",
+        question: "Dalam meninjau tren global adopsi KA di sekolah, Finlandia dan Singapura memiliki pendekatan yang berbeda namun saling melengkapi sebagai pelajaran bagi Indonesia. Manakah pernyataan yang paling akurat menggambarkan perbedaan fokus kebijakan kedua negara tersebut?",
+        hint: "Ingat program 'Elements of AI' di Finlandia yang terbuka untuk masyarakat luas, dibandingkan pendekatan kementerian pendidikan di Singapura.",
+        options: [
+          "Finlandia mewajibkan penggantian seluruh buku cetak dengan digital, sedangkan Singapura melarang KA.",
+          "Finlandia menekankan literasi dan etika digital bagi semua warga, sedangkan Singapura berfokus pada panduan resmi dan pelatihan guru terstruktur.",
+          "Finlandia hanya menerapkan KA di tingkat universitas, sedangkan Singapura mewajibkan kurikulum coding sejak PAUD.",
+          "Finlandia mengutamakan pengawasan kamera kelas berbasis KA, sedangkan Singapura menyerahkan kebijakan ke swasta."
+        ],
+        correctIndex: 1,
+        rationale: "Finlandia menekankan pemahaman literasi dan etika KA secara merata (misalnya melalui program gratis Elements of AI), sementara Singapura berfokus pada penyusunan panduan resmi pemerintah dan pelatihan pendidik yang terstruktur.",
+        insight: "Bagi Indonesia yang memiliki keragaman geografis dan infrastruktur, kita tidak bisa menerapkan kebijakan tunggal yang kaku. Kita membutuhkan kombinasi literasi etis, panduan jelas, dan pendekatan kontekstual sesuai kesiapan daerah.",
+        discussionPrompt: "Dari pelajaran berbagai negara (Tiongkok, Finlandia, Singapura, Korea Selatan, India), strategi mana yang paling mendesak diterapkan di daerah kita?"
+      },
+      {
+        id: 5,
+        topic: "Bagian 3: Beban Kognitif & Peran Guru",
+        question: "Seorang guru menggunakan KA Generatif untuk menyusun seluruh perangkat ajar, soal evaluasi, dan rubrik penilaian secara otomatis, lalu langsung menggunakannya di kelas tanpa meninjau atau menyesuaikan isinya. Berdasarkan suplemen pelatihan, dampak jangka panjang paling kritis dari kebiasaan ini adalah...",
+        hint: "Perhatikan catatan penting pada Bagian 3: 'Jangan Mengalihkan Beban Kognitif ke KA'.",
+        options: [
+          "Meningkatnya biaya langganan server sekolah akibat penggunaan prompt berlebih.",
+          "Terkikisnya kemampuan berpikir kritis, kreativitas, dan intuisi pedagogik guru.",
+          "Berkurangnya kecepatan internet sekolah saat jam pembelajaran berlangsung.",
+          "Hilangnya seluruh arsip dokumen kurikulum yang tersimpan di komputer guru."
+        ],
+        correctIndex: 1,
+        rationale: "Mengalihkan seluruh beban kognitif perencanaan pembelajaran kepada KA berisiko melemahkan kemampuan berpikir kritis, kreativitas, dan intuisi pedagogik guru, serta menghasilkan pembelajaran yang generik tanpa konteks budaya murid.",
+        insight: "Prinsip utama pemanfaatan KA adalah 'KA sebagai kompas, bukan kemudi'. KA mempercepat pekerjaan administratif agar guru punya lebih banyak waktu untuk interaksi manusiawi dan empati di kelas.",
+        discussionPrompt: "Di titik mana batas antara 'terbantu oleh KA' dengan 'ketergantungan berlebihan pada KA' dalam rutinitas mengajar kita?"
+      },
+      {
+        id: 6,
+        topic: "Bagian 4: Privasi & Keamanan Data",
+        question: "Seorang wali kelas ingin meminta bantuan KA Generatif untuk menyusun draf narasi laporan perkembangan belajar dan rekomendasi bimbingan bagi murid yang mengalami masalah keluarga dan penurunan nilai. Tindakan manakah yang paling sesuai dengan prinsip privasi dan keamanan data?",
+        hint: "Data yang dimasukkan ke platform KA publik berpotensi disimpan di server luar negeri dan digunakan untuk melatih model mereka.",
+        options: [
+          "Memasukkan nama lengkap, NISN, dan alamat murid agar rekomendasi KA lebih akurat.",
+          "Menggunakan nama samaran atau deskripsi umum tanpa identitas pribadi saat menulis perintah ke KA.",
+          "Mengunggah file Excel rekap nilai dan catatan konseling seluruh kelas secara langsung.",
+          "Meminta izin secara lisan kepada murid sebelum memasukkan nomor telepon orang tuanya."
+        ],
+        correctIndex: 1,
+        rationale: "Anonimisasi adalah garis pertahanan pertama privasi data. Pendidik wajib menghapus identitas pribadi (nama, NISN, alamat, detail keluarga) dan menggantinya dengan deskripsi umum sebelum memprosesnya di platform KA publik.",
+        insight: "Banyak pendidik tidak menyadari bahwa Terms of Service platform KA publik sering mengizinkan penggunaan input pengguna untuk pelatihan model AI. Melindungi data murid adalah bagian dari kepatuhan terhadap UU Perlindungan Data Pribadi (UU PDP).",
+        discussionPrompt: "Apakah sekolah Bapak/Ibu sudah memiliki kesepakatan atau SOP tentang data apa saja yang dilarang diunggah ke aplikasi AI?"
+      },
+      {
+        id: 7,
+        topic: "Bagian 4: Kualitas Informasi & Halusinasi KA",
+        question: "Saat menyusun materi ajar sejarah lokal, seorang pendidik meminta KA Generatif membuatkan daftar referensi buku beserta nama pengarang dan tahun terbitnya. Ketika ditelusuri di perpustakaan dan internet, buku-buku tersebut ternyata tidak pernah ada. Fenomena ini dikenal sebagai...",
+        hint: "KA bekerja berdasarkan prediksi pola kata secara statistik, bukan pencarian database fakta yang terverifikasi.",
+        options: [
+          "Enkripsi data otomatis untuk melindungi hak cipta penulis buku.",
+          "Halusinasi KA karena sistem menghasilkan jawaban berdasarkan pola statistik kata.",
+          "Kesenjangan digital akibat keterbatasan bahasa daerah pada server.",
+          "Otomasi administratif yang mempercepat penyusunan daftar pustaka."
+        ],
+        correctIndex: 1,
+        rationale: "Halusinasi KA terjadi ketika model KA Generatif mengarang fakta, kutipan, atau referensi fiktif yang terdengar sangat meyakinkan karena cara kerjanya memprediksi rangkaian kata secara statistik.",
+        insight: "Budayakan prinsip 'Pikir dulu, percaya kemudian' dan 'Verifikasi sebelum menyebarkan'. Guru bahkan bisa mengajak murid melakukan aktivitas seru: 'Berburu Kesalahan KA' untuk melatih literasi kritis mereka.",
+        discussionPrompt: "Pernahkah Bapak/Ibu menemukan jawaban KA yang terdengar sangat meyakinkan tetapi ternyata keliru? Bagaimana cara mengeceknya?"
+      },
+      {
+        id: 8,
+        topic: "Bagian 4: Integritas Akademik",
+        question: "Untuk mencegah murid mengumpulkan esai yang sepenuhnya dibuat oleh KA tanpa proses berpikir mandiri, pergeseran paradigma penilaian seperti apakah yang paling disarankan bagi pendidik?",
+        hint: "Alih-alih hanya berfokus mendeteksi contekan pada hasil akhir, ubah cara tugas dirancang dan dinilai.",
+        options: [
+          "Melarang total penggunaan komputer dan internet selama satu semester penuh.",
+          "Mengalihkan fokus penilaian dari produk akhir ke proses berpikir dan konteks lokal.",
+          "Memberikan nilai nol secara otomatis bagi setiap tulisan yang bahasanya terlalu rapi.",
+          "Mengganti seluruh tugas menulis esai dengan soal pilihan ganda hafalan."
+        ],
+        correctIndex: 1,
+        rationale: "Penilaian berbasis proses (jurnal belajar, draf revisi bertahap, presentasi lisan, dan observasi pengalaman lokal) memastikan murid tetap melakukan upaya intelektual meski menggunakan KA sebagai mitra diskusi.",
+        insight: "Pertanyaan kuncinya bukan lagi 'Bagaimana cara menangkap murid yang memakai KA?', melainkan 'Bagaimana merancang tugas yang membuat murid menggunakan KA untuk berpikir, bukan menghindari berpikir?'.",
+        discussionPrompt: "Bentuk tugas atau asesmen apa di mata pelajaran Bapak/Ibu yang paling sulit 'dikerjakan sepenuhnya oleh AI' tanpa keterlibatan murid?"
+      },
+      {
+        id: 9,
+        topic: "Bagian 4: Mitigasi Ketimpangan Akses",
+        question: "Sebuah sekolah di wilayah kepulauan memiliki keterbatasan koneksi internet dan sebagian besar murid tidak memiliki gawai pribadi di rumah. Strategi mitigasi ketimpangan akses manakah yang paling tepat diterapkan oleh kepala sekolah dan guru?",
+        hint: "KA tidak harus diakses langsung oleh setiap murid secara daring; guru dapat menjadi jembatan manfaatnya.",
+        options: [
+          "Mewajibkan seluruh orang tua murid membeli paket data dan ponsel pintar dalam satu bulan.",
+          "Memanfaatkan KA oleh guru untuk menghasilkan bahan ajar berdiferensiasi yang dicetak untuk murid.",
+          "Menunda seluruh inovasi pembelajaran hingga jaringan serat optik masuk ke desa.",
+          "Hanya memberikan tugas berbasis KA kepada murid yang mampu membeli perangkat."
+        ],
+        correctIndex: 1,
+        rationale: "Prinsip inklusif dan kontekstual mendorong guru memanfaatkan KA saat memiliki akses (misalnya di sekolah/kecamatan) untuk merancang LKPD, materi bacaan berjenjang, atau soal latihan yang kemudian dicetak atau dibagikan secara luring.",
+        insight: "Teknologi seharusnya mempersempit jurang pendidikan, bukan melebarkannya. Dengan kreativitas distribusi luring, murid di daerah 3T tetap bisa merasakan manfaat materi pembelajaran yang dipersonalisasi oleh KA.",
+        discussionPrompt: "Bagaimana strategi paling realistis untuk memastikan murid dengan keterbatasan gawai tetap mendapat manfaat dari inovasi pembelajaran berbasis KA?"
+      },
+      {
+        id: 10,
+        topic: "Bagian 5: Sikap & Prinsip Memulai KA",
+        question: "Dalam menyikapi kehadiran KA di sekolah, suplemen pelatihan menekankan pentingnya memadukan tiga sikap utama: Kritis, Terbuka, dan Bijak. Apa risiko yang muncul jika seorang pendidik memiliki sikap sangat terbuka terhadap KA namun kurang memiliki sikap kritis?",
+        hint: "Terbuka berarti mau mencoba hal baru, sedangkan kritis berarti mengevaluasi dan tidak langsung percaya.",
+        options: [
+          "Pendidik akan terjebak dalam kejumudan dan menolak segala bentuk pembaruan teknologi.",
+          "Pendidik mudah menjadi korban misinformasi dan menyebarkan konten bias kepada murid.",
+          "Pendidik akan kehilangan seluruh akses ke platform pembelajaran daring gratis.",
+          "Pendidik tidak akan mampu menyusun administrasi sekolah tepat waktu."
+        ],
+        correctIndex: 1,
+        rationale: "Keterbukaan tanpa sikap kritis membuat pengguna menerima mentah-mentah seluruh keluaran KA, sehingga rentan terjebak halusinasi, bias budaya/sosial, dan menyebarkan informasi keliru dalam pembelajaran.",
+        insight: "Kritis, Terbuka, dan Bijak adalah satu kesatuan utuh. Mulailah dari langkah kecil: pilih satu tugas yang paling menyita waktu, eksplorasi dengan kritis, dokumentasikan prompt yang efektif, dan bagikan dalam komunitas belajar guru.",
+        discussionPrompt: "Setelah sesi brainstorming ini, satu langkah kecil apa yang ingin Bapak/Ibu coba praktikkan minggu ini?"
+      }
+    ];
+
+    // ==================== STATE APLIKASI ====================
+    let currentIndex = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+    let score = 0;
+
+    // ==================== WEB AUDIO API (BACKSOUND & SFX) ====================
+    let audioCtx = null;
+    let isMusicPlaying = false;
+    let musicInterval = null;
+    let noteStep = 0;
+
+    // Melodi ambient pentatonik lembut yang menenangkan & inspiratif
+    const ambientChords = [
+      [261.63, 329.63, 392.00, 493.88], // Cmaj7
+      [220.00, 261.63, 329.63, 392.00], // Am7
+      [174.61, 220.00, 261.63, 349.23], // Fmaj7
+      [196.00, 246.94, 293.66, 392.00]  // G6
+    ];
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playAmbientNote() {
+      if (!isMusicPlaying || !audioCtx) return;
+      const chordIndex = Math.floor(noteStep / 4) % ambientChords.length;
+      const noteIndex = noteStep % 4;
+      const freq = ambientChords[chordIndex][noteIndex];
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.045, audioCtx.currentTime + 0.4);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start();
+      osc.stop(audioCtx.currentTime + 2.3);
+      noteStep++;
+    }
+
+    function toggleMusic() {
+      initAudio();
+      isMusicPlaying = !isMusicPlaying;
+      const wave = document.getElementById('music-wave');
+      const label = document.getElementById('music-label');
+
+      if (isMusicPlaying) {
+        wave.classList.remove('paused');
+        label.textContent = 'Backsound: ON';
+        playAmbientNote();
+        musicInterval = setInterval(playAmbientNote, 900);
+      } else {
+        wave.classList.add('paused');
+        label.textContent = 'Backsound: OFF';
+        clearInterval(musicInterval);
+      }
+    }
+
+    function startQuizWithMusic() {
+      if (!isMusicPlaying) {
+        toggleMusic();
+      }
+      navigateTo('quiz');
+    }
+
+    function playSFX(type) {
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.45);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.25);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+    }
+
+    // ==================== NAVIGASI HALAMAN ====================
+    function navigateTo(viewName) {
+      playSFX('click');
+      ['home', 'quiz', 'result', 'review'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+      ['home', 'quiz', 'review'].forEach(nav => {
+        const btn = document.getElementById(`nav-${nav}`);
+        if (btn) {
+          if (nav === viewName) {
+            btn.classList.add('bg-white/15', 'text-white');
+            btn.classList.remove('text-slate-300');
+          } else {
+            btn.classList.remove('bg-white/15', 'text-white');
+            btn.classList.add('text-slate-300');
+          }
+        }
+      });
+
+      if (viewName === 'quiz') renderQuestion();
+      if (viewName === 'review') renderReview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== LOGIKA KUIS ====================
+    function renderQuestion() {
+      const q = quizData[currentIndex];
+      document.getElementById('question-badge').textContent = `Soal ${currentIndex + 1} / ${quizData.length}`;
+      document.getElementById('topic-badge').textContent = q.topic;
+      document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / quizData.length) * 100}%`;
+      document.getElementById('question-text').textContent = q.question;
+
+      // Reset Hint
+      const hintBox = document.getElementById('hint-box');
+      hintBox.textContent = q.hint;
+      hintBox.classList.add('hidden');
+
+      // Render Options
+      const container = document.getElementById('options-container');
+      container.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+      const chosen = userAnswers[currentIndex];
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.disabled = chosen !== null;
+        let baseClass = "option-btn w-full text-left p-4 rounded-2xl border flex items-start gap-3.5 ";
+
+        if (chosen === null) {
+          baseClass += "bg-slate-900/60 border-white/10 text-slate-100";
+        } else {
+          if (idx === q.correctIndex) {
+            baseClass += "bg-emerald-500/20 border-emerald-400 text-white shadow-lg shadow-emerald-500/10";
+          } else if (idx === chosen && chosen !== q.correctIndex) {
+            baseClass += "bg-rose-500/20 border-rose-400 text-rose-100";
+          } else {
+            baseClass += "bg-slate-900/40 border-white/5 text-slate-400 opacity-65";
+          }
+        }
+
+        btn.className = baseClass;
+        btn.onclick = () => selectAnswer(idx);
+
+        let badgeClass = "w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ";
+        if (chosen !== null && idx === q.correctIndex) {
+          badgeClass += "bg-emerald-400 text-slate-950";
+        } else if (chosen !== null && idx === chosen) {
+          badgeClass += "bg-rose-400 text-slate-950";
+        } else {
+          badgeClass += "bg-slate-800 text-cyan-300 border border-slate-700";
+        }
+
+        btn.innerHTML = `
+          <span class="${badgeClass}">${letters[idx]}</span>
+          <span class="text-sm sm:text-base leading-snug">${opt}</span>
+        `;
+        container.appendChild(btn);
+      });
+
+      // Feedback Box
+      const feedbackBox = document.getElementById('feedback-box');
+      if (chosen !== null) {
+        feedbackBox.classList.remove('hidden');
+        const isCorrect = chosen === q.correctIndex;
+        if (isCorrect) {
+          feedbackBox.className = "rounded-2xl p-5 border border-emerald-400/40 bg-emerald-950/40 space-y-3";
+          document.getElementById('feedback-title').innerHTML = `<span class="text-emerald-400">✅ Tepat Sekali!</span>`;
+        } else {
+          feedbackBox.className = "rounded-2xl p-5 border border-amber-400/40 bg-amber-950/30 space-y-3";
+          document.getElementById('feedback-title').innerHTML = `<span class="text-amber-300">💡 Kurang Tepat — Mari Kita Bedah Wawasannya!</span>`;
+        }
+        document.getElementById('feedback-rationale').textContent = q.rationale;
+        document.getElementById('feedback-discussion').textContent = " " + q.discussionPrompt;
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      // Tombol Navigasi
+      document.getElementById('btn-prev').disabled = currentIndex === 0;
+      document.getElementById('btn-next').textContent =
+        currentIndex === quizData.length - 1 ? "Lihat Hasil Akhir 🏁" : "Soal Berikutnya →";
+    }
+
+    function toggleHint() {
+      playSFX('click');
+      document.getElementById('hint-box').classList.toggle('hidden');
+    }
+
+    function selectAnswer(idx) {
+      if (userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = idx;
+      const isCorrect = idx === quizData[currentIndex].correctIndex;
+
+      if (isCorrect) {
+        score += 10;
+        playSFX('correct');
+      } else {
+        playSFX('wrong');
+      }
+
+      document.getElementById('live-score').textContent = `${score} Poin`;
+      renderQuestion();
+    }
+
+    function nextQuestion() {
+      playSFX('click');
+      if (currentIndex < quizData.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function prevQuestion() {
+      playSFX('click');
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    }
+
+    function showResults() {
+      const correctCount = userAnswers.filter((ans, idx) => ans === quizData[idx].correctIndex).length;
+      document.getElementById('final-score').textContent = `${score} / 100`;
+      document.getElementById('final-correct').textContent = `${correctCount} / ${quizData.length}`;
+
+      let badge = "Eksplorator KA";
+      if (correctCount >= 9) badge = "Pemandu Makna Era KA 🌟";
+      else if (correctCount >= 7) badge = "Pendidik Adaptif & Kritis 🚀";
+      else if (correctCount >= 5) badge = "Praktisi Pembelajar 💡";
+
+      document.getElementById('final-badge').textContent = badge;
+      navigateTo('result');
+    }
+
+    function resetQuiz() {
+      currentIndex = 0;
+      userAnswers = new Array(quizData.length).fill(null);
+      score = 0;
+      document.getElementById('live-score').textContent = '0 Poin';
+      navigateTo('quiz');
+    }
+
+    // ==================== RENDER HALAMAN KUNCI JAWABAN & WAWASAN ====================
+    function renderReview() {
+      const list = document.getElementById('review-list');
+      list.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      quizData.forEach((q, idx) => {
+        const userChoice = userAnswers[idx];
+        let statusTag = `<span class="px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 text-xs font-semibold">Belum Dijawab</span>`;
+        if (userChoice !== null) {
+          statusTag = userChoice === q.correctIndex
+            ? `<span class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-semibold">✓ Jawaban Anda Benar</span>`
+            : `<span class="px-2.5 py-1 rounded-md bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-semibold">✕ Jawaban Anda: ${letters[userChoice]}</span>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = "glass-card rounded-2xl p-6 space-y-4";
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold text-indigo-300 bg-indigo-500/20 px-3 py-1 rounded-lg">No. ${idx + 1} • ${q.topic}</span>
+            ${statusTag}
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-white leading-snug">${q.question}</h3>
+          <div class="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-sm">
+            <span class="font-extrabold text-emerald-400">🔑 Kunci Jawaban (${letters[q.correctIndex]}):</span>
+            ${q.options[q.correctIndex]}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+            <div class="p-3.5 rounded-xl bg-slate-900/70 border border-white/10 text-slate-300 leading-relaxed">
+              <strong class="text-white block mb-1">📘 Pembahasan Materi:</strong>
+              ${q.rationale}
+            </div>
+            <div class="p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-400/25 text-cyan-100 leading-relaxed">
+              <strong class="text-cyan-300 block mb-1">🌟 Tambahan Wawasan & Pemantik Diskusi:</strong>
+              ${q.insight}
+            </div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>
